@@ -16,6 +16,8 @@ h1{font-size:44px;margin:0}button{font:700 20px system-ui;padding:14px 34px;bord
 <div id="carga"><h1>Aburrá</h1><button id="j">Jugar</button><div id="b"><i></i></div><div id="t">Mejor con wifi: la primera vez baja la ciudad.</div>
 <small>Prueba en desarrollo. Mapa © colaboradores de OpenStreetMap (ODbL). <a style="color:inherit" href="creditos.html">Créditos de los modelos</a></small></div>
 <div id="gira">Gira el celular para jugar</div>
+<!-- Sin JSPI: en Chrome reciente los toques lanzaban SuspendError. Unity usa entonces su modo de respaldo, igual que en Safari. -->
+<script>if(window.WebAssembly){ try{ delete WebAssembly.promising; delete WebAssembly.Suspending; }catch(e){} }</script>
 <script src="Build/Aburra_Web.loader.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)},movil=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
