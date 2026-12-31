@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Aburrá</title>
+<style>
+html,body{margin:0;height:100%;background:#0d1411;color:#f2efe6;font-family:system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#carga,#gira{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0d1411;text-align:center;padding:16px}
+#gira{display:none;font-size:22px}
+h1{font-size:44px;margin:0}button{font:700 20px system-ui;padding:14px 34px;border:0;border-radius:8px;background:#f2b632;color:#14100a}
+#b{width:min(420px,70vw);height:8px;background:#2a3530;border-radius:4px;overflow:hidden;display:none}#b i{display:block;height:100%;width:0;background:#f2b632}
+#t{min-height:22px;max-width:600px}small{opacity:.65;max-width:620px}
+</style></head><body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="carga"><h1>Aburrá</h1><button id="j">Jugar</button><div id="b"><i></i></div><div id="t">Mejor con wifi: la primera vez baja la ciudad.</div>
+<small>Prueba en desarrollo. Mapa © colaboradores de OpenStreetMap (ODbL). <a style="color:inherit" href="creditos.html">Créditos de los modelos</a></small></div>
+<div id="gira">Gira el celular para jugar</div>
+<script src="Build/Aburra_Web.loader.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},movil=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+function giro(){ $('gira').style.display=movil&&innerHeight>innerWidth?'flex':'none'; } addEventListener('resize',giro); giro();
+document.addEventListener('contextmenu',function(e){e.preventDefault()}); document.addEventListener('gesturestart',function(e){e.preventDefault()});
+var pd=0,pu=0; function pinta(){ $('b').firstChild.style.width=(100*(pd*.5+pu*.5))+'%'; }
+function falla(m){ $('carga').style.display='flex'; $('t').textContent='No se pudo cargar: '+m; $('j').style.display='block'; $('j').textContent='Reintentar'; $('j').onclick=function(){location.reload()}; }
+$('j').onclick=function(){
+  $('j').style.display='none'; $('b').style.display='block'; $('t').textContent='Bajando la ciudad…';
+  if(movil){ var d=document.documentElement; try{ var p=d.requestFullscreen&&d.requestFullscreen(); if(p) p.then(function(){ if(screen.orientation&&screen.orientation.lock) return screen.orientation.lock('landscape'); }).catch(function(){}); }catch(e){} }
+  if(!window.DecompressionStream) return falla('este navegador es muy viejo, actualízalo');
+  createUnityInstance($('c'),{dataUrl:'Build/Aburra_Web.data.unityweb',frameworkUrl:'Build/Aburra_Web.framework.js.unityweb',codeUrl:'Build/Aburra_Web.wasm.unityweb',streamingAssetsUrl:'StreamingAssets',companyName:"Prototipo",productName:"Aburra",productVersion:"1.0",
+    devicePixelRatio:Math.min(window.devicePixelRatio||1,movil?1.5:2),autoSyncPersistentDataPath:true,
+    aburraDatos:'datos/',aburraProgreso:function(v){pd=Math.min(1,v);pinta()},aburraFallo:falla,
+    showBanner:function(m,t){ if(t==='error') falla(m); }
+  },function(v){pu=v;pinta()}).then(function(u){ window.unidad=u; $('carga').style.display='none'; }).catch(falla);
+};
+</script></body></html>
