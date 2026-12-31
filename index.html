@@ -25,6 +25,8 @@ function giro(){ $('gira').style.display=movil&&innerHeight>innerWidth?'flex':'n
 document.addEventListener('contextmenu',function(e){e.preventDefault()}); document.addEventListener('gesturestart',function(e){e.preventDefault()});
 var pd=0,pu=0; function pinta(){ $('b').firstChild.style.width=(100*(pd*.5+pu*.5))+'%'; }
 function falla(m){ $('carga').style.display='flex'; $('t').textContent='No se pudo cargar: '+m; $('j').style.display='block'; $('j').textContent='Reintentar'; $('j').onclick=function(){location.reload()}; }
+// Unity pierde el primer toque (con ese crea la pantalla tactil): se le manda uno vacio arriba, lejos de los botones.
+function despierta(){ try{ var c=$('c'),t=new Touch({identifier:9999,target:c,clientX:innerWidth*.45,clientY:4}),e=function(n,l){ c.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:l,targetTouches:l,changedTouches:[t]})); }; e('touchstart',[t]); setTimeout(function(){ e('touchend',[]); },60); }catch(x){} }
 $('j').onclick=function(){
   $('j').style.display='none'; $('b').style.display='block'; $('t').textContent='Bajando la ciudad…';
   if(movil){ var d=document.documentElement; try{ var p=d.requestFullscreen&&d.requestFullscreen(); if(p) p.then(function(){ if(screen.orientation&&screen.orientation.lock) return screen.orientation.lock('landscape'); }).catch(function(){}); }catch(e){} }
@@ -33,6 +35,6 @@ $('j').onclick=function(){
     devicePixelRatio:Math.min(window.devicePixelRatio||1,movil?1.5:2),autoSyncPersistentDataPath:true,
     aburraDatos:'datos/',aburraProgreso:function(v){pd=Math.min(1,v);pinta()},aburraFallo:falla,
     showBanner:function(m,t){ if(t==='error') falla(m); }
-  },function(v){pu=v;pinta()}).then(function(u){ window.unidad=u; $('carga').style.display='none'; }).catch(falla);
+  },function(v){pu=v;pinta()}).then(function(u){ window.unidad=u; $('carga').style.display='none'; if(movil) despierta(); }).catch(falla);
 };
 </script></body></html>
